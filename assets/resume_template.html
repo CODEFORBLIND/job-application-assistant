@@ -1,0 +1,251 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ full_name | default('Resume', true) | trim }}</title>
+  <style>
+    @page {
+      size: a4 portrait;
+      margin: 15mm;
+    }
+
+    body {
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 10.5pt;
+      line-height: 1.38;
+      color: #111111;
+      margin: 0;
+      padding: 0;
+    }
+
+    .header {
+      margin: 0;
+      padding: 0;
+    }
+
+    h1 {
+      font-size: 19pt;
+      font-weight: bold;
+      line-height: 1.2;
+      margin: 0 0 3pt 0;
+      padding: 0;
+      color: #111111;
+    }
+
+    .contact {
+      font-size: 10.5pt;
+      margin: 0;
+      padding: 0;
+      color: #333333;
+    }
+
+    .header-divider {
+      border-bottom: 1pt solid #222222;
+      padding-bottom: 6pt;
+      margin-bottom: 0;
+    }
+
+    h2 {
+      font-size: 12pt;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.4pt;
+      color: #111111;
+      border-bottom: 0.75pt solid #888888;
+      margin: 12pt 0 5pt 0;
+      padding: 0 0 2pt 0;
+      page-break-after: avoid;
+      -pdf-keep-with-next: true;
+    }
+
+    p {
+      margin: 0 0 5pt 0;
+      padding: 0;
+    }
+
+    .summary-text {
+      margin: 0;
+      padding: 0;
+    }
+
+    .entry {
+      margin: 0 0 8pt 0;
+      padding: 0;
+      page-break-inside: avoid;
+    }
+
+    .entry-header {
+      margin: 0 0 2.5pt 0;
+      padding: 0;
+      page-break-after: avoid;
+      -pdf-keep-with-next: true;
+    }
+
+    .entry-title {
+      font-weight: bold;
+      color: #111111;
+    }
+
+    .entry-details {
+      margin: 0;
+      padding: 0;
+      color: #222222;
+    }
+
+    .skills-line {
+      margin: 0 0 3pt 0;
+      padding: 0;
+    }
+
+    .skills-label {
+      font-weight: bold;
+      color: #111111;
+    }
+
+    ul {
+      margin: 2pt 0 0 0;
+      padding-left: 14pt;
+    }
+
+    li {
+      margin: 0 0 2.5pt 0;
+      padding: 0;
+    }
+
+    .last-item {
+      margin-bottom: 0;
+    }
+  </style>
+</head>
+<body>
+  {# Header #}
+  {% set contact_parts = ([location, email, phone] + (links | default([], true))) | select | map('string') | map('trim') | select | list %}
+  {% if (full_name | default('', true) | trim) or contact_parts %}
+  <div class="header">
+    {% if full_name | default('', true) | trim %}
+    <h1{% if not contact_parts %} class="header-divider"{% endif %}>{{ full_name | trim }}</h1>
+    {% endif %}
+    {% if contact_parts %}
+    <p class="contact header-divider">{{ contact_parts | join(' | ') }}</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {# Summary #}
+  {% if summary | default('', true) | trim %}
+  <h2>Summary</h2>
+  <p class="summary-text">{{ summary | trim }}</p>
+  {% endif %}
+
+  {# Skills #}
+  {% set ns_skills = namespace(rows=[]) %}
+  {% for group in skills | default([], true) %}
+    {% set clean_items = group.get('items', []) | default([], true) | select | map('string') | map('trim') | select | list %}
+    {% if clean_items %}
+      {% set _ = ns_skills.rows.append({
+        'category': group.get('category', '') | default('', true) | string | trim,
+        'items': clean_items
+      }) %}
+    {% endif %}
+  {% endfor %}
+  {% if ns_skills.rows %}
+  <h2>Skills</h2>
+  {% for row in ns_skills.rows %}
+  <p class="skills-line{% if loop.last %} last-item{% endif %}">{% if row.category %}<span class="skills-label">{{ row.category }}:</span> {% endif %}{{ row['items'] | join(', ') }}</p>
+  {% endfor %}
+  {% endif %}
+
+  {# Experience #}
+  {% set ns_exp = namespace(entries=[]) %}
+  {% for exp in experience | default([], true) %}
+    {% set date_range = [exp.start_date, exp.end_date] | select | map('string') | map('trim') | select | join(' - ') %}
+    {% set header_parts = [exp.title, exp.company, exp.location, date_range] | select | map('string') | map('trim') | select | list %}
+    {% set clean_bullets = exp.bullets | default([], true) | select | map('string') | map('trim') | select | list %}
+    {% if header_parts or clean_bullets %}
+      {% set _ = ns_exp.entries.append({'header': header_parts, 'bullets': clean_bullets}) %}
+    {% endif %}
+  {% endfor %}
+  {% if ns_exp.entries %}
+  <h2>Experience</h2>
+  {% for exp in ns_exp.entries %}
+  <div class="entry{% if loop.last %} last-item{% endif %}">
+    {% if exp.header %}
+    <p class="entry-header{% if not exp.bullets %} last-item{% endif %}"><span class="entry-title">{{ exp.header[0] }}</span>{% if exp.header | length > 1 %} | {{ exp.header[1:] | join(' | ') }}{% endif %}</p>
+    {% endif %}
+    {% if exp.bullets %}
+    <ul>
+      {% for bullet in exp.bullets %}
+      <li{% if loop.last %} class="last-item"{% endif %}>{{ bullet }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  {# Projects #}
+  {% set ns_proj = namespace(entries=[]) %}
+  {% for proj in projects | default([], true) %}
+    {% set header_parts = [proj.name, proj.stack, proj.date, proj.link] | select | map('string') | map('trim') | select | list %}
+    {% set clean_bullets = proj.bullets | default([], true) | select | map('string') | map('trim') | select | list %}
+    {% if header_parts or clean_bullets %}
+      {% set _ = ns_proj.entries.append({'header': header_parts, 'bullets': clean_bullets}) %}
+    {% endif %}
+  {% endfor %}
+  {% if ns_proj.entries %}
+  <h2>Projects</h2>
+  {% for proj in ns_proj.entries %}
+  <div class="entry{% if loop.last %} last-item{% endif %}">
+    {% if proj.header %}
+    <p class="entry-header{% if not proj.bullets %} last-item{% endif %}"><span class="entry-title">{{ proj.header[0] }}</span>{% if proj.header | length > 1 %} | {{ proj.header[1:] | join(' | ') }}{% endif %}</p>
+    {% endif %}
+    {% if proj.bullets %}
+    <ul>
+      {% for bullet in proj.bullets %}
+      <li{% if loop.last %} class="last-item"{% endif %}>{{ bullet }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  {# Education #}
+  {% set ns_edu = namespace(entries=[]) %}
+  {% for edu in education | default([], true) %}
+    {% set header_parts = [edu.degree, edu.institution, edu.location, edu.date] | select | map('string') | map('trim') | select | list %}
+    {% set clean_details = edu.details | default('', true) | string | trim %}
+    {% if header_parts or clean_details %}
+      {% set _ = ns_edu.entries.append({'header': header_parts, 'details': clean_details}) %}
+    {% endif %}
+  {% endfor %}
+  {% if ns_edu.entries %}
+  <h2>Education</h2>
+  {% for edu in ns_edu.entries %}
+  <div class="entry{% if loop.last %} last-item{% endif %}">
+    {% if edu.header %}
+    <p class="entry-header{% if not edu.details %} last-item{% endif %}"><span class="entry-title">{{ edu.header[0] }}</span>{% if edu.header | length > 1 %} | {{ edu.header[1:] | join(' | ') }}{% endif %}</p>
+    {% endif %}
+    {% if edu.details %}
+    <p class="entry-details">{{ edu.details }}</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  {# Certifications (Optional) #}
+  {% set ns_cert = namespace(entries=[]) %}
+  {% for cert in certifications | default([], true) %}
+    {% set header_parts = [cert.name, cert.issuer, cert.date] | select | map('string') | map('trim') | select | list %}
+    {% if header_parts %}
+      {% set _ = ns_cert.entries.append(header_parts) %}
+    {% endif %}
+  {% endfor %}
+  {% if ns_cert.entries %}
+  <h2>Certifications</h2>
+  {% for cert in ns_cert.entries %}
+  <p class="entry-header{% if loop.last %} last-item{% endif %}"><span class="entry-title">{{ cert[0] }}</span>{% if cert | length > 1 %} | {{ cert[1:] | join(' | ') }}{% endif %}</p>
+  {% endfor %}
+  {% endif %}
+</body>
+</html>

@@ -1,0 +1,27 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Secrets & environment variables
+.env
+.env.*
+
+# Personal data, test resumes & generated outputs
+*.pdf
+output/
+outputs/
+test_resumes/
+resumes/
+
+# Packaging artifacts
+*.zip
+
+# Editor & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
