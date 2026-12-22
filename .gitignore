@@ -1,27 +1,47 @@
-﻿# Python
+﻿# Personal data, test fixtures, and generated outputs
+test_resumes/
+output/
+outputs/
+*.pdf
+*.doc
+*.docx
+*.zip
+*resume*.json
+*cover_letter*.html
+
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python caches and virtual environments
 __pycache__/
 *.py[cod]
 *$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .venv/
 venv/
 env/
+ENV/
 
-# Secrets & environment variables
-.env
-.env.*
+# Logs and temporary files
+*.log
+tmp/
+temp/
 
-# Personal data, test resumes & generated outputs
-*.pdf
-output/
-outputs/
-test_resumes/
-resumes/
-
-# Packaging artifacts
-*.zip
-
-# Editor & OS files
-.vscode/
-.idea/
+# OS and editor metadata
 .DS_Store
 Thumbs.db
+desktop.ini
+._*
+__MACOSX/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
