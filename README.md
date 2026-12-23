@@ -32,7 +32,7 @@ Connect your agent to Agensi's MCP server (`https://mcp.agensi.io/mcp/auth`):
 - **Claude (web, desktop, mobile):** Open `https://agensi.io/mcp`, click **Add to Claude → Continue → Connect**, sign in to Agensi, and click **Allow** (or in Claude: **Settings → Connectors → Add custom connector** and paste the URL above).
 - **Claude Code:**
   ```bash
-  claude mcp add --transport http agensi [https://mcp.agensi.io/mcp/auth](https://mcp.agensi.io/mcp/auth)
+  claude mcp add --transport http agensi https://mcp.agensi.io/mcp/auth
   ```
   Then run `/mcp` and select **Authenticate**.
 
@@ -61,13 +61,13 @@ Install for **all projects** (personal skill directory):
 - **macOS / Linux / Git Bash:**
   ```bash
   mkdir -p ~/.claude/skills
-  git clone [https://github.com/CODEFORBLIND/job-application-assistant.git](https://github.com/CODEFORBLIND/job-application-assistant.git) ~/.claude/skills/job-application-assistant
+  git clone https://github.com/CODEFORBLIND/job-application-assistant.git ~/.claude/skills/job-application-assistant
   ```
 
 - **Windows (PowerShell):**
   ```powershell
   New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.claude\skills" | Out-Null
-  git clone [https://github.com/CODEFORBLIND/job-application-assistant.git](https://github.com/CODEFORBLIND/job-application-assistant.git) "$env:USERPROFILE\.claude\skills\job-application-assistant"
+  git clone https://github.com/CODEFORBLIND/job-application-assistant.git "$env:USERPROFILE\.claude\skills\job-application-assistant"
   ```
 
 *(For a single project instead, clone into `.claude/skills/job-application-assistant` inside that repository. Run `/skills` in Claude Code to confirm it loaded. If you prefer only the 3-file skill package without `assets/`, unzip the Release ZIP into that folder instead.)*
