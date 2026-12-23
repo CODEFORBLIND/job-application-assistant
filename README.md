@@ -9,6 +9,7 @@
 </p>
 
 <p align="center">
+  <a href="https://www.agensi.io/skills/resumeradar-spot-gaps-before-recruiters-do"><img src="https://img.shields.io/badge/Agensi-Get_Skill-22C55E" alt="Get ResumeRadar on Agensi" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+" />
   <img src="https://img.shields.io/badge/PDF_Export-xhtml2pdf-64748B" alt="PDF Export: xhtml2pdf" />
@@ -25,7 +26,7 @@
 
 ### Option 1: Agensi (via MCP)
 
-*(Listing currently under review on Agensi—this works once it goes live.)*
+Get it from the [ResumeRadar listing on Agensi](https://www.agensi.io/skills/resumeradar-spot-gaps-before-recruiters-do).
 
 Connect your agent to Agensi's MCP server (`https://mcp.agensi.io/mcp/auth`):
 
@@ -235,7 +236,7 @@ Bug reports, edge cases, and documentation improvements are welcome:
    - Keep `scripts/make_pdf.py` standalone with `xhtml2pdf` as its only external package
    - Use fake/synthetic data only—never commit personal resumes, emails, phone numbers, or generated PDFs
 4. **Test PDF export locally** with synthetic JSON/HTML inputs before opening a pull request.
-5. **Keep the skill package lean:** Any release ZIP should contain only `SKILL.md`, a link-free `README.md`, and `scripts/make_pdf.py` (leave showcase assets like `assets/` out of the skill ZIP).
+5. **Keep the skill package lean:** Any release ZIP should contain only `SKILL.md` and `scripts/make_pdf.py` (leave showcase assets like `assets/` out of the skill ZIP).
 
 ## License
 
