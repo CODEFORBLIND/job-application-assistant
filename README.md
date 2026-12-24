@@ -47,7 +47,7 @@ Use my Agensi skill "ResumeRadar: Spot Gaps Before Recruiters Do"
 
 ### Option 2: Claude.ai (ZIP Upload)
 
-1. Download the clean skill package **`job-application-assistant.zip`** from the [Releases](https://github.com/CODEFORBLIND/job-application-assistant/releases) page *(avoid GitHub's **Code → Download ZIP** button—it renames the root folder to `job-application-assistant-main/`, which breaks folder-name matching)*.
+1. Download the clean skill package **`job-application-assistant.zip`** from the [https://github.com/CODEFORBLIND/resume-radar/releases](https://github.com/CODEFORBLIND/resume-radar/releases) page *(avoid GitHub's **Code → Download ZIP** button—it renames the root folder to `job-application-assistant-main/`, which breaks folder-name matching)*.
 2. Make sure code execution is enabled: **Settings → Capabilities** → toggle on **Code execution and file creation** (labeled **Create and edit files** in the updated Settings layout).
 3. Upload the ZIP:
    - Click **Plugins** in the sidebar (or visit `https://claude.ai/plugins`) → **Add → Upload plugin**, and select `job-application-assistant.zip`. It will appear under **Your plugins**.
@@ -62,13 +62,13 @@ Install for **all projects** (personal skill directory):
 - **macOS / Linux / Git Bash:**
   ```bash
   mkdir -p ~/.claude/skills
-  git clone https://github.com/CODEFORBLIND/job-application-assistant.git ~/.claude/skills/job-application-assistant
+  git clone https://github.com/CODEFORBLIND/resume-radar.git ~/.claude/skills/job-application-assistant
   ```
 
 - **Windows (PowerShell):**
   ```powershell
   New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.claude\skills" | Out-Null
-  git clone https://github.com/CODEFORBLIND/job-application-assistant.git "$env:USERPROFILE\.claude\skills\job-application-assistant"
+  git clone https://github.com/CODEFORBLIND/resume-radar.git "$env:USERPROFILE\.claude\skills\job-application-assistant"
   ```
 
 *(For a single project instead, clone into `.claude/skills/job-application-assistant` inside that repository. Run `/skills` in Claude Code to confirm it loaded. If you prefer only the 3-file skill package without `assets/`, unzip the Release ZIP into that folder instead.)*
@@ -103,7 +103,7 @@ flowchart TD
 2. **Estimate ATS fit & gaps:** Scores alignment out of 100 (**Skills 50 / Experience 30 / Keywords 20**), separates critical and nice-to-have gaps, and checks whether missing terms are phrasing differences before counting them against you.
 3. **Build a study plan:** Turns real skill gaps into a focused, time-boxed preparation plan with practical tasks and readiness checks.
 4. **Draft truthful documents:** Produces a tailored resume and cover letter with no invented experience, metrics, or inline placeholders.
-5. **Approve & export PDFs:** Pauses for your explicit approval before running standalone `scripts/make_pdf.py` to generate single-column A4 PDFs *(outputs JSON and HTML drafts if `xhtml2pdf` is not installed)*.
+5. **Approve & export PDFs:** Pauses for your explicit approval before running standalone `scripts/make_pdf.py` using a 3-tier fallback: `xhtml2pdf` (installed only with your consent) → already-installed `reportlab` → self-contained A4 HTML using the Python standard library (ready for **Print > Save as PDF**).
 
 ## Usage
 
@@ -176,18 +176,17 @@ ResumeRadar scores resume-to-JD alignment out of **100** using a fixed, transpar
 </details>
 
 <details>
-<summary><strong>Requirements (<code>xhtml2pdf</code>)</strong></summary>
+<summary><strong>Requirements &amp; Export Fallbacks</strong></summary>
 
-- **Python 3.10+** (needed only for local PDF export)
-- **`xhtml2pdf`** — the only external package required (no `jinja2` or external template file; HTML/CSS styling is embedded directly inside `scripts/make_pdf.py`):
-
-```bash
-pip install xhtml2pdf
-```
-
-- **Consent before installs:** Your agent asks before installing `xhtml2pdf` if it is missing.
-- **Output format:** Renders single-column **A4 portrait** PDFs (`15mm` margins, Helvetica/Arial).
-- **No-install fallback:** If your environment cannot install Python packages, ResumeRadar outputs the structured resume JSON and cover letter HTML drafts so you can convert them locally.
+- **Python 3.10+** (standard library only required for the HTML fallback)
+- **3-tier export order** (all optional libraries are imported inside `try` blocks so `scripts/make_pdf.py` never crashes at startup):
+  1. **`xhtml2pdf` (preferred):** Used if installed. Your agent asks for explicit permission before running `pip install xhtml2pdf`:
+     ```bash
+     pip install xhtml2pdf
+     ```
+  2. **`reportlab` (automatic fallback):** Used automatically if already installed in Python, matching the same single-column **A4 portrait** layout (`15mm` margins, Helvetica). Never installed automatically.
+  3. **Self-contained A4 HTML (zero-dependency fallback):** If neither PDF library is available, `scripts/make_pdf.py` uses only the Python standard library to save self-contained `.html` files with A4 print CSS—open in any browser and use **Print > Save as PDF** (Paper size: A4, Margins: Default/None).
+- **Transparent output:** `scripts/make_pdf.py` always prints which method was used (`xhtml2pdf`, `reportlab`, or `html-fallback`).
 
 </details>
 
@@ -197,7 +196,7 @@ pip install xhtml2pdf
 - **Estimated score only:** The 50/30/20 score is a rubric-based estimate, not an employer's real ATS score, and ResumeRadar makes no interview or hiring guarantees.
 - **Cached job pages:** Web-chat agents occasionally read stored/cached copies of job postings. If a posting turns out to be closed, paste a current job description directly to skip search.
 - **No scraping of restricted portals:** Job boards such as Indeed, LinkedIn, Glassdoor, and Naukri are not scraped directly—paste postings from them into Step 2 instead.
-- **PDF environment limits:** Export requires a Python environment where `xhtml2pdf` can run; otherwise you receive JSON and HTML drafts for local rendering.
+- **PDF environment limits:** Direct PDF export requires `xhtml2pdf` or an already-installed `reportlab`. In restricted environments where neither is available, `scripts/make_pdf.py` saves self-contained A4 HTML files for local **Print > Save as PDF**.
 - **Strict no-fabrication rule:** If your resume is missing a core qualification, ResumeRadar flags it and builds a study plan rather than inventing experience, titles, dates, or metrics.
 - **Always review outputs:** Visually inspect exported PDFs and test text copy-paste before submitting any application.
 
@@ -209,7 +208,8 @@ pip install xhtml2pdf
 job-application-assistant/
 ├── SKILL.md                    # Agent workflow instructions, requirements, and guardrails
 ├── scripts/
-│   └── make_pdf.py             # Standalone PDF renderer (HTML resume template embedded)
+│   └── make_pdf.py             # Standalone A4 PDF / HTML exporter (3-tier fallback)
+├── test_make_pdf.py            # Stdlib fallback simulation tests (excluded from release ZIP)
 ├── assets/
 │   ├── banner.png              # README hero banner (excluded from release ZIP)
 │   ├── sample-resume.png       # Synthetic sample preview (excluded from release ZIP)
@@ -218,10 +218,9 @@ job-application-assistant/
 └── README.md
 ```
 
-## Version History
-
 | Version | Date | Summary |
 | --- | --- | --- |
+| **v1.1.0** | 2026-12-24 | Added 3-tier export fallback (`xhtml2pdf` → `reportlab` → stdlib A4 HTML for Print > Save as PDF), lazy optional imports, and stdlib simulation tests |
 | **v1.0.0** | 2026-12-22 | Initial release: 5-step `SKILL.md` workflow, transparent 50/30/20 estimated ATS rubric, strict no-fabrication & approval gates, standalone `scripts/make_pdf.py` (embedded A4 template, `xhtml2pdf` only), Agensi metadata, and MIT License |
 
 ## Contributing
